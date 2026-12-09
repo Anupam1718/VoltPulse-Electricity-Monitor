@@ -1,0 +1,1498 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>VoltPulse — Smart Electricity Usage Monitor</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body class="intro-locked">
+  <!-- Futuristic Energy Backdrop (Pure CSS / Lightweight SVG) -->
+  <div class="ambient-backdrop" aria-hidden="true">
+    <div class="ambient-wave wave-1"></div>
+    <div class="ambient-wave wave-2"></div>
+    <div class="ambient-wave wave-3"></div>
+    <div class="circuit-grid"></div>
+    <div class="energy-aura"></div>
+    <svg class="circuit-lines" viewBox="0 0 1440 900" preserveAspectRatio="none">
+      <path class="circuit-trace trace-1" d="M-40 180 H320 L380 240 H760 L820 180 H1480" />
+      <path class="circuit-trace trace-2" d="M-40 680 H420 L480 620 H980 L1040 680 H1480" />
+      <path class="circuit-trace trace-3" d="M240 -20 V210 L300 270 V920" />
+      <path class="circuit-trace trace-4" d="M1160 -20 V340 L1100 400 V920" />
+    </svg>
+    <div class="energy-particles">
+      <span></span><span></span><span></span><span></span><span></span><span></span>
+    </div>
+  </div>
+
+  <!-- Cinematic Opening Screen -->
+  <div id="introScreen" class="intro-screen" role="dialog" aria-modal="true" aria-labelledby="introTitle">
+    <div class="intro-aurora" aria-hidden="true"></div>
+    <button id="skipIntroBtn" class="btn btn-ghost btn-sm intro-skip-btn" type="button">
+      Skip Intro →
+    </button>
+
+    <div class="intro-core">
+      <div class="intro-emblem" aria-hidden="true">
+        <div class="intro-ring ring-outer"></div>
+        <div class="intro-ring ring-inner"></div>
+        <div class="intro-bolt-badge">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+      </div>
+
+      <span class="intro-concept">Power the Future ⚡</span>
+      <h1 id="introTitle" class="intro-title">Volt<span>Pulse</span></h1>
+      <p class="intro-tagline">Take Control of Your Energy.</p>
+
+      <div class="intro-actions">
+        <button id="enterDashboardBtn" class="btn btn-primary intro-enter-btn" type="button">
+          <span>Enter Dashboard</span>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="5" y1="12" x2="19" y2="12"></line>
+            <polyline points="12 5 19 12 12 19"></polyline>
+          </svg>
+        </button>
+      </div>
+
+      <div class="intro-meta-chips" aria-hidden="true">
+        <span>Live Load Telemetry</span>
+        <span>•</span>
+        <span>Monthly Budget Alerts</span>
+        <span>•</span>
+        <span>BieberWatt AI</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Mobile Sidebar Backdrop -->
+  <div id="sidebarBackdrop" class="sidebar-backdrop" aria-hidden="true"></div>
+
+  <div class="app-shell">
+    <!-- ==================== SIDEBAR NAVIGATION ==================== -->
+    <aside id="sidebar" class="sidebar" aria-label="Primary Navigation">
+      <div class="sidebar-brand">
+        <div class="brand-icon" aria-hidden="true">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+          </svg>
+        </div>
+        <div class="brand-text">
+          <span class="brand-name">VoltPulse</span>
+          <span class="brand-sub">Energy Intelligence OS</span>
+        </div>
+        <button id="closeSidebarBtn" class="icon-btn mobile-only" type="button" aria-label="Close navigation menu">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <nav class="sidebar-nav">
+        <p class="nav-label">Monitor</p>
+
+        <button class="nav-item active" type="button" data-section="dashboard">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="3" width="7" height="9" rx="1.5"></rect>
+            <rect x="14" y="3" width="7" height="5" rx="1.5"></rect>
+            <rect x="14" y="12" width="7" height="9" rx="1.5"></rect>
+            <rect x="3" y="16" width="7" height="5" rx="1.5"></rect>
+          </svg>
+          <span>Usage Dashboard</span>
+        </button>
+
+        <button class="nav-item" type="button" data-section="appliances">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2v6"></path>
+            <path d="M8 4v4"></path>
+            <path d="M16 4v4"></path>
+            <rect x="5" y="8" width="14" height="8" rx="3"></rect>
+            <path d="M12 16v6"></path>
+          </svg>
+          <span>Appliances</span>
+          <span id="sidebarApplianceCount" class="nav-badge">0</span>
+        </button>
+
+        <button class="nav-item" type="button" data-section="compare">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="18" y1="20" x2="18" y2="10"></line>
+            <line x1="12" y1="20" x2="12" y2="4"></line>
+            <line x1="6" y1="20" x2="6" y2="14"></line>
+          </svg>
+          <span>Compare Months</span>
+        </button>
+
+        <button class="nav-item" type="button" data-section="tariff">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="12" r="3"></circle>
+            <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9c.26.6.77 1.02 1.42 1.09H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
+          </svg>
+          <span>Tariff Settings</span>
+        </button>
+
+        <button class="nav-item" type="button" data-section="assistant">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 3l1.9 4.6L18.5 9.5l-4.6 1.9L12 16l-1.9-4.6L5.5 9.5l4.6-1.9L12 3z"></path>
+            <path d="M19 15l.9 2.1L22 18l-2.1.9L19 21l-.9-2.1L16 18l2.1-.9L19 15z"></path>
+            <path d="M5 16l.7 1.5L7.2 18l-1.5.7L5 20.2l-.7-1.5L2.8 18l1.5-.7L5 16z"></path>
+          </svg>
+          <span>BieberWatt AI</span>
+          <span class="nav-badge nav-badge-ai">AI</span>
+        </button>
+
+        <p class="nav-label nav-label-group">Intelligence</p>
+
+        <button class="nav-item" type="button" data-section="simulator">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <line x1="4" y1="21" x2="4" y2="14"></line>
+            <line x1="4" y1="10" x2="4" y2="3"></line>
+            <line x1="12" y1="21" x2="12" y2="12"></line>
+            <line x1="12" y1="8" x2="12" y2="3"></line>
+            <line x1="20" y1="21" x2="20" y2="16"></line>
+            <line x1="20" y1="12" x2="20" y2="3"></line>
+            <line x1="1" y1="14" x2="7" y2="14"></line>
+            <line x1="9" y1="8" x2="15" y2="8"></line>
+            <line x1="17" y1="16" x2="23" y2="16"></line>
+          </svg>
+          <span>Saving Simulator</span>
+        </button>
+
+        <button class="nav-item" type="button" data-section="carbon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"></path>
+            <path d="M2 21c0-3 1.85-5.36 5.08-6C9.5 14.52 12 13 13 12"></path>
+          </svg>
+          <span>Carbon Footprint</span>
+        </button>
+
+        <button class="nav-item" type="button" data-section="calendar">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+            <line x1="16" y1="2" x2="16" y2="6"></line>
+            <line x1="8" y1="2" x2="8" y2="6"></line>
+            <line x1="3" y1="10" x2="21" y2="10"></line>
+            <path d="M8 14h.01"></path>
+            <path d="M12 14h.01"></path>
+            <path d="M16 14h.01"></path>
+            <path d="M8 18h.01"></path>
+            <path d="M12 18h.01"></path>
+          </svg>
+          <span>Usage Calendar</span>
+        </button>
+
+        <button class="nav-item" type="button" data-section="analytics">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 3v18h18"></path>
+            <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"></path>
+          </svg>
+          <span>Advanced Analytics</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="tariff-pill">
+          <span class="pill-label">Active Tariff Rate</span>
+          <strong id="sidebarTariffDisplay" class="pill-value">₹7.50 / kWh</strong>
+        </div>
+        <button id="resetDemoBtn" class="btn btn-ghost btn-sm full-width" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <polyline points="1 4 1 10 7 10"></polyline>
+            <path d="M3.51 15a9 9 0 1 0 2.13-9.36L1 10"></path>
+          </svg>
+          <span>Reset Sample Data</span>
+        </button>
+      </div>
+    </aside>
+
+    <!-- ==================== MAIN WORKSPACE ==================== -->
+    <div class="main-wrapper">
+      <!-- Top Header -->
+      <header class="topbar">
+        <div class="topbar-left">
+          <button id="menuToggleBtn" class="icon-btn mobile-only" type="button" aria-label="Open navigation menu">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+              <line x1="3" y1="6" x2="21" y2="6"></line>
+              <line x1="3" y1="12" x2="21" y2="12"></line>
+              <line x1="3" y1="18" x2="21" y2="18"></line>
+            </svg>
+          </button>
+          <div class="topbar-title-wrap">
+            <h1 id="pageTitle" class="page-title">Usage Dashboard</h1>
+            <p id="pageSubtitle" class="page-subtitle">Real-time electricity consumption, cost forecast &amp; appliance analytics</p>
+          </div>
+        </div>
+
+        <div class="topbar-actions">
+          <div class="status-chip" title="Calculations saved locally in browser storage">
+            <span class="pulse-dot"></span>
+            <span>Local Storage Synced</span>
+          </div>
+          <button id="openPdfReportBtn" class="btn btn-outline" type="button" title="Preview and download PDF energy report">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path>
+              <polyline points="14 2 14 8 20 8"></polyline>
+              <line x1="12" y1="18" x2="12" y2="12"></line>
+              <polyline points="9 15 12 18 15 15"></polyline>
+            </svg>
+            <span>Export PDF</span>
+          </button>
+          <button id="quickAddBtn" class="btn btn-primary" type="button">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2">
+              <line x1="12" y1="5" x2="12" y2="19"></line>
+              <line x1="5" y1="12" x2="19" y2="12"></line>
+            </svg>
+            <span>Add Appliance</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="content-area">
+        <!-- ==================== SECTION 1: USAGE DASHBOARD (HOMEPAGE) ==================== -->
+        <section id="section-dashboard" class="page-section active" aria-labelledby="pageTitle">
+          <!-- Hero Welcome Banner -->
+          <div class="hero-banner">
+            <div class="hero-copy">
+              <span class="hero-badge">Power the Future ⚡ • VoltPulse OS</span>
+              <h2>Electricity Usage Monitor</h2>
+              <p>
+                Track household or hostel power load, estimate your 30-day utility bill, and compare monthly energy trends with instant calculations.
+              </p>
+            </div>
+            <div class="hero-actions">
+              <button class="btn btn-primary" type="button" data-goto="appliances">Manage Appliances</button>
+              <button class="btn btn-outline" type="button" data-goto="compare">Compare Months</button>
+            </div>
+          </div>
+
+          <!-- KPI Summary Cards -->
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Total Daily Usage</span>
+                <div class="kpi-icon blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                  </svg>
+                </div>
+              </div>
+              <div id="kpiDailyKwh" class="kpi-value">0.00 kWh</div>
+              <p id="kpiDailySub" class="kpi-foot">Calculated across 0 appliances</p>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Est. Monthly Usage</span>
+                <div class="kpi-icon cyan">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect>
+                    <line x1="16" y1="2" x2="16" y2="6"></line>
+                    <line x1="8" y1="2" x2="8" y2="6"></line>
+                    <line x1="3" y1="10" x2="21" y2="10"></line>
+                  </svg>
+                </div>
+              </div>
+              <div id="kpiMonthlyKwh" class="kpi-value">0.00 kWh</div>
+              <p class="kpi-foot">Based on 30-day billing cycle</p>
+            </article>
+
+            <article class="kpi-card highlight">
+              <div class="kpi-header">
+                <span class="kpi-label">Est. Monthly Bill</span>
+                <div class="kpi-icon indigo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                    <line x1="2" y1="10" x2="22" y2="10"></line>
+                  </svg>
+                </div>
+              </div>
+              <div id="kpiMonthlyBill" class="kpi-value">₹0.00</div>
+              <p id="kpiBillSub" class="kpi-foot">At ₹7.50 per kWh</p>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Top Consumer</span>
+                <div class="kpi-icon amber">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 20V10"></path>
+                    <path d="M18 20V4"></path>
+                    <path d="M6 20v-4"></path>
+                  </svg>
+                </div>
+              </div>
+              <div id="kpiTopAppliance" class="kpi-value kpi-value-sm">—</div>
+              <p id="kpiTopShare" class="kpi-foot">0% of total consumption</p>
+            </article>
+          </div>
+
+          <!-- Monthly Electricity Budget Card -->
+          <section class="card budget-card" aria-labelledby="budgetCardTitle">
+            <div class="card-header wrap-header">
+              <div class="budget-header-title">
+                <div class="kpi-icon indigo" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M19 7V4a1 1 0 0 0-1-1H5a2 2 0 0 0 0 4h15a1 1 0 0 1 1 1v4h-3a2 2 0 0 0 0 4h3a1 1 0 0 0 1-1v-2a1 1 0 0 0-1-1"></path>
+                    <path d="M3 5v14a2 2 0 0 0 2 2h15a1 1 0 0 0 1-1v-4"></path>
+                  </svg>
+                </div>
+                <div>
+                  <h3 id="budgetCardTitle" class="card-title">Monthly Budget Alert</h3>
+                  <p class="card-subtitle">Set your monthly electricity bill budget in ₹ and track usage alerts</p>
+                </div>
+              </div>
+              <span id="budgetStatusBadge" class="badge badge-green">Within Budget</span>
+            </div>
+
+            <div class="budget-layout">
+              <!-- Budget Form & Utilization Bar -->
+              <div class="budget-controls">
+                <form id="budgetForm" class="budget-form">
+                  <div class="form-group budget-input-group">
+                    <label for="monthlyBudgetInput">Monthly Bill Budget (₹)</label>
+                    <div class="budget-input-row">
+                      <div class="currency-input-wrap">
+                        <span class="currency-prefix" aria-hidden="true">₹</span>
+                        <input
+                          id="monthlyBudgetInput"
+                          type="number"
+                          min="1"
+                          max="10000000"
+                          step="0.01"
+                          placeholder="e.g., 4000"
+                          required
+                        />
+                      </div>
+                      <button class="btn btn-primary" type="submit">Save Budget</button>
+                    </div>
+                  </div>
+                </form>
+
+                <div class="budget-progress-wrap">
+                  <div class="budget-progress-meta">
+                    <span id="budgetUsagePctLabel">0.0% of monthly budget used</span>
+                    <strong id="budgetProgressRatio">₹0.00 / ₹0.00</strong>
+                  </div>
+                  <div class="progress-track budget-progress-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" id="budgetProgressBar">
+                    <div id="budgetProgressFill" class="progress-fill budget-progress-fill" style="width: 0%;"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- Budget Comparison Metrics & Alert -->
+              <div class="budget-summary">
+                <div class="budget-metrics-grid">
+                  <div class="compare-stat budget-metric-tile">
+                    <span>Monthly Budget</span>
+                    <strong id="budgetLimitValue">₹0.00</strong>
+                    <small>Saved ₹ limit</small>
+                  </div>
+                  <div class="compare-stat budget-metric-tile">
+                    <span>Estimated Bill</span>
+                    <strong id="budgetBillValue">₹0.00</strong>
+                    <small id="budgetBillNote">30-day projection</small>
+                  </div>
+                  <div id="budgetDiffTile" class="compare-stat budget-metric-tile">
+                    <span id="budgetDiffLabel">Remaining Budget</span>
+                    <strong id="budgetDiffValue">₹0.00</strong>
+                    <small id="budgetDiffSub">Below monthly limit</small>
+                  </div>
+                </div>
+
+                <div id="budgetStatusBanner" class="budget-status-banner safe" role="status" aria-live="polite">
+                  <span class="budget-banner-icon" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path>
+                      <polyline points="22 4 12 14.01 9 11.01"></polyline>
+                    </svg>
+                  </span>
+                  <p id="budgetStatusText">You're within your budget!</p>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Energy Efficiency Score Card (Feature 5) -->
+          <section id="efficiencyScoreCard" class="card efficiency-card" aria-labelledby="efficiencyCardTitle">
+            <div class="card-header wrap-header">
+              <div class="budget-header-title">
+                <div class="kpi-icon cyan" aria-hidden="true">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                  </svg>
+                </div>
+                <div>
+                  <h3 id="efficiencyCardTitle" class="card-title">Energy Efficiency Score</h3>
+                  <p class="card-subtitle">Estimated 0–100 index from your budget health, load balance, runtime &amp; wattage intensity</p>
+                </div>
+              </div>
+              <div class="efficiency-header-actions">
+                <span id="efficiencyGradeBadge" class="badge badge-cyan">Calculating...</span>
+                <button class="btn btn-ghost btn-sm" type="button" data-goto="simulator">Optimize in Simulator</button>
+              </div>
+            </div>
+
+            <div class="efficiency-layout">
+              <div class="efficiency-gauge-panel">
+                <div class="efficiency-gauge-wrap" aria-label="Energy Efficiency Score out of 100">
+                  <svg class="efficiency-svg" viewBox="0 0 160 160">
+                    <defs>
+                      <linearGradient id="effGaugeGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+                        <stop offset="0%" stop-color="#3b82f6" />
+                        <stop offset="100%" stop-color="#22d3ee" />
+                      </linearGradient>
+                    </defs>
+                    <circle class="efficiency-track" cx="80" cy="80" r="64" />
+                    <circle id="efficiencyGaugeArc" class="efficiency-arc" cx="80" cy="80" r="64" />
+                  </svg>
+                  <div class="efficiency-center">
+                    <strong id="efficiencyScoreValue">0</strong>
+                    <span>/ 100</span>
+                  </div>
+                </div>
+                <p id="efficiencyVerdictText" class="efficiency-verdict">Analysing your current appliance profile...</p>
+              </div>
+
+              <div class="efficiency-details-panel">
+                <div id="efficiencyPillarsList" class="efficiency-pillars">
+                  <!-- Populated by upgrades.js -->
+                </div>
+                <div class="efficiency-tips-box">
+                  <div class="efficiency-tips-head">
+                    <span>Personalised Improvement Suggestions</span>
+                    <button id="dashExportPdfBtn" class="btn btn-outline btn-sm" type="button">Download PDF Report</button>
+                  </div>
+                  <ul id="efficiencyTipsList" class="efficiency-tips-list">
+                    <!-- Populated by upgrades.js -->
+                  </ul>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <!-- Charts Row -->
+          <div class="grid-2-col">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Appliance Energy Share</h3>
+                  <p class="card-subtitle">Proportional consumption by device</p>
+                </div>
+                <div class="segmented-control" role="group" aria-label="Chart metric toggle">
+                  <button id="shareMetricKwh" class="seg-btn active" type="button">kWh</button>
+                  <button id="shareMetricCost" class="seg-btn" type="button">Cost</button>
+                </div>
+              </div>
+              <div class="chart-wrap doughnut-layout">
+                <div class="canvas-box">
+                  <canvas id="shareChartCanvas"></canvas>
+                </div>
+                <ul id="shareLegend" class="chart-legend"></ul>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Appliance-wise Monthly Load</h3>
+                  <p class="card-subtitle">Estimated 30-day energy usage per appliance (kWh)</p>
+                </div>
+                <button class="btn btn-ghost btn-sm" type="button" data-goto="appliances">Edit List</button>
+              </div>
+              <div class="canvas-box bar-box">
+                <canvas id="applianceBarCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <!-- Breakdown + Formula Demonstration -->
+          <div class="grid-2-col">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Appliance-wise Breakdown</h3>
+                  <p class="card-subtitle">Ranked from highest to lowest energy usage</p>
+                </div>
+                <span id="breakdownTotalBadge" class="badge">0 Devices</span>
+              </div>
+              <div id="applianceBreakdownList" class="breakdown-list">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <div class="card formula-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Energy Calculation Model</h3>
+                  <p class="card-subtitle">Transparent formulas powering this dashboard</p>
+                </div>
+                <span class="badge badge-blue">Live Formula</span>
+              </div>
+
+              <div class="formula-steps">
+                <div class="formula-item">
+                  <span class="formula-step-num">1</span>
+                  <div>
+                    <strong>Daily Energy (kWh)</strong>
+                    <code>(Watts × Hours × Quantity) / 1000</code>
+                  </div>
+                </div>
+                <div class="formula-item">
+                  <span class="formula-step-num">2</span>
+                  <div>
+                    <strong>Monthly Consumption (kWh)</strong>
+                    <code>Daily Consumption × 30</code>
+                  </div>
+                </div>
+                <div class="formula-item">
+                  <span class="formula-step-num">3</span>
+                  <div>
+                    <strong>Estimated Monthly Bill</strong>
+                    <code>Monthly Consumption × Electricity Tariff</code>
+                  </div>
+                </div>
+              </div>
+
+              <div class="demo-box">
+                <div class="demo-header">
+                  <span>Standard Demonstration</span>
+                  <span class="badge badge-cyan">1000 W × 2 hrs = 2 kWh</span>
+                </div>
+                <p id="demoFormulaOutput" class="demo-text">
+                  A <strong>1000 W</strong> appliance running for <strong>2 hours/day</strong> (Qty: 1) uses
+                  <strong>2.00 kWh/day</strong>, which equals <strong>60.00 kWh/month</strong>.
+                </p>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION 2: APPLIANCES ==================== -->
+        <section id="section-appliances" class="page-section" aria-labelledby="pageTitle">
+          <div class="appliances-layout">
+            <!-- Add Appliance Form -->
+            <div class="card form-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Add New Appliance</h3>
+                  <p class="card-subtitle">Enter power rating, daily usage &amp; quantity</p>
+                </div>
+              </div>
+
+              <form id="applianceForm" class="stack-form">
+                <div class="form-group">
+                  <label for="appName">Appliance Name</label>
+                  <input id="appName" type="text" placeholder="e.g., Split Air Conditioner" required maxlength="60" />
+                </div>
+
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="appWatts">Rated Power (Watts)</label>
+                    <input id="appWatts" type="number" min="1" max="50000" step="1" placeholder="e.g., 1000" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="appHours">Hours Used / Day</label>
+                    <input id="appHours" type="number" min="0.1" max="24" step="0.1" placeholder="e.g., 2" required />
+                  </div>
+                </div>
+
+                <div class="form-group">
+                  <label for="appQty">Quantity</label>
+                  <input id="appQty" type="number" min="1" max="100" step="1" value="1" required />
+                </div>
+
+                <div class="live-preview-box">
+                  <div>
+                    <span>Daily Energy</span>
+                    <strong id="previewDailyKwh">0.00 kWh</strong>
+                  </div>
+                  <div>
+                    <span>Monthly (30d)</span>
+                    <strong id="previewMonthlyKwh">0.00 kWh</strong>
+                  </div>
+                  <div>
+                    <span>Est. Cost</span>
+                    <strong id="previewMonthlyCost">₹0.00</strong>
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit">Add Appliance</button>
+                  <button id="clearApplianceFormBtn" class="btn btn-ghost" type="button">Clear</button>
+                </div>
+              </form>
+            </div>
+
+            <!-- Appliances Table Card -->
+            <div class="card table-card">
+              <div class="card-header wrap-header">
+                <div>
+                  <h3 class="card-title">Registered Appliances</h3>
+                  <p class="card-subtitle">Edit or delete appliances anytime; totals update automatically</p>
+                </div>
+                <div class="search-box">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="11" cy="11" r="8"></circle>
+                    <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                  </svg>
+                  <input id="applianceSearch" type="search" placeholder="Search appliances..." aria-label="Search appliances" />
+                </div>
+              </div>
+
+              <div class="table-responsive">
+                <table class="data-table">
+                  <thead>
+                    <tr>
+                      <th>Appliance</th>
+                      <th>Power (W)</th>
+                      <th>Hours/Day</th>
+                      <th>Qty</th>
+                      <th>Daily kWh</th>
+                      <th>Monthly kWh</th>
+                      <th>Monthly Cost</th>
+                      <th class="text-right">Actions</th>
+                    </tr>
+                  </thead>
+                  <tbody id="applianceTableBody">
+                    <!-- Populated by JS -->
+                  </tbody>
+                  <tfoot id="applianceTableFoot">
+                    <!-- Populated by JS -->
+                  </tfoot>
+                </table>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION 3: COMPARE MONTHS ==================== -->
+        <section id="section-compare" class="page-section" aria-labelledby="pageTitle">
+          <div class="grid-2-col compare-top-grid">
+            <!-- Side-by-Side Month Comparator -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Compare Two Months</h3>
+                  <p class="card-subtitle">Analyze energy &amp; bill differences side by side</p>
+                </div>
+              </div>
+
+              <div class="compare-selectors">
+                <div class="form-group">
+                  <label for="compareMonthA">Baseline Month (A)</label>
+                  <select id="compareMonthA"></select>
+                </div>
+                <div class="compare-vs" aria-hidden="true">VS</div>
+                <div class="form-group">
+                  <label for="compareMonthB">Target Month (B)</label>
+                  <select id="compareMonthB"></select>
+                </div>
+              </div>
+
+              <div id="compareResultBox" class="compare-result-grid">
+                <!-- Populated by JS -->
+              </div>
+            </div>
+
+            <!-- Log / Update Monthly Data -->
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Record Monthly Usage</h3>
+                  <p class="card-subtitle">Save a monthly kWh reading or log your current estimate</p>
+                </div>
+              </div>
+
+              <form id="monthLogForm" class="stack-form">
+                <div class="form-row-2">
+                  <div class="form-group">
+                    <label for="logMonthName">Month</label>
+                    <input id="logMonthName" type="text" placeholder="e.g., Dec 2026" required maxlength="20" />
+                  </div>
+                  <div class="form-group">
+                    <label for="logMonthKwh">Consumption (kWh)</label>
+                    <input id="logMonthKwh" type="number" min="0" max="100000" step="0.01" placeholder="e.g., 320" required />
+                  </div>
+                </div>
+
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit">Save Month Entry</button>
+                  <button id="useCurrentEstimateBtn" class="btn btn-outline" type="button">Use Current Estimate</button>
+                </div>
+              </form>
+            </div>
+          </div>
+
+          <!-- Graphical Comparison Chart -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Monthly Consumption Comparison Chart</h3>
+                <p class="card-subtitle">Graphical overview across recorded months (highlighted months match your comparison above)</p>
+              </div>
+              <span id="compareAvgBadge" class="badge badge-blue">Avg: 0 kWh</span>
+            </div>
+            <div class="canvas-box compare-bar-box">
+              <canvas id="compareChartCanvas"></canvas>
+            </div>
+          </div>
+
+          <!-- Monthly Records Table -->
+          <div class="card">
+            <div class="card-header">
+              <div>
+                <h3 class="card-title">Monthly Consumption History</h3>
+                <p class="card-subtitle">Estimated bills are computed using your saved tariff rate</p>
+              </div>
+            </div>
+            <div class="table-responsive">
+              <table class="data-table">
+                <thead>
+                  <tr>
+                    <th>Month</th>
+                    <th>Consumption (kWh)</th>
+                    <th>Estimated Bill</th>
+                    <th>Status vs Average</th>
+                    <th class="text-right">Action</th>
+                  </tr>
+                </thead>
+                <tbody id="monthlyTableBody">
+                  <!-- Populated by JS -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION 4: TARIFF SETTINGS ==================== -->
+        <section id="section-tariff" class="page-section" aria-labelledby="pageTitle">
+          <div class="grid-2-col">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Electricity Tariff Configuration</h3>
+                  <p class="card-subtitle">Set your cost per unit (kWh) and preferred display currency</p>
+                </div>
+              </div>
+
+              <form id="tariffForm" class="stack-form">
+                <div class="form-group">
+                  <label for="tariffRate">Electricity Cost per kWh</label>
+                  <input id="tariffRate" type="number" min="0.01" max="1000" step="0.01" required />
+                </div>
+
+                <div class="form-group">
+                  <label for="tariffCurrency">Currency</label>
+                  <select id="tariffCurrency">
+                    <option value="INR">INR (₹) — Indian Rupee</option>
+                    <option value="USD">USD ($) — US Dollar</option>
+                    <option value="EUR">EUR (€) — Euro</option>
+                    <option value="GBP">GBP (£) — British Pound</option>
+                  </select>
+                </div>
+
+                <div class="form-actions">
+                  <button class="btn btn-primary" type="submit">Save Tariff Settings</button>
+                  <button id="resetTariffBtn" class="btn btn-ghost" type="button">Default (₹7.50)</button>
+                </div>
+              </form>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Tariff Impact Preview</h3>
+                  <p class="card-subtitle">Live cost calculation with your selected settings</p>
+                </div>
+              </div>
+
+              <div class="tariff-preview-list">
+                <div class="tariff-preview-row">
+                  <span>Selected Rate</span>
+                  <strong id="tariffPreviewRate">₹7.50 / kWh</strong>
+                </div>
+                <div class="tariff-preview-row">
+                  <span>Demo Unit (1000W × 2 hrs = 2 kWh/day)</span>
+                  <strong id="tariffPreviewDemo">₹15.00 / day</strong>
+                </div>
+                <div class="tariff-preview-row">
+                  <span>Your Current Daily Cost</span>
+                  <strong id="tariffPreviewDaily">₹0.00 / day</strong>
+                </div>
+                <div class="tariff-preview-row total">
+                  <span>Your Estimated Monthly Bill (30 days)</span>
+                  <strong id="tariffPreviewMonthly">₹0.00 / month</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Monthly Budget Alert Setting -->
+          <div class="card">
+            <div class="card-header wrap-header">
+              <div>
+                <h3 class="card-title">Monthly Budget Alert Setting</h3>
+                <p class="card-subtitle">Set your monthly electricity bill limit in ₹ (synced with Usage Dashboard &amp; localStorage)</p>
+              </div>
+              <span id="tariffBudgetBadge" class="badge badge-green">Within Budget</span>
+            </div>
+
+            <form id="tariffBudgetForm" class="tariff-budget-form">
+              <div class="form-group">
+                <label for="tariffBudgetInput">Monthly Budget (₹)</label>
+                <div class="budget-input-row">
+                  <div class="currency-input-wrap">
+                    <span class="currency-prefix" aria-hidden="true">₹</span>
+                    <input
+                      id="tariffBudgetInput"
+                      type="number"
+                      min="1"
+                      max="10000000"
+                      step="0.01"
+                      placeholder="e.g., 4000"
+                      required
+                    />
+                  </div>
+                  <button class="btn btn-primary" type="submit">Save Budget</button>
+                  <button id="resetBudgetBtn" class="btn btn-ghost" type="button">Default (₹4,000)</button>
+                </div>
+              </div>
+            </form>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION 5: WATTWISE AI (BIEBERWATT AI ASSISTANT) ==================== -->
+        <section id="section-assistant" class="page-section" aria-labelledby="pageTitle">
+          <!-- AI Feature Header -->
+          <div class="ai-hero-card">
+            <div class="ai-hero-identity">
+              <div class="ai-avatar-lg" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                  <path d="M12 2l1.8 4.4L18.2 8.2l-4.4 1.8L12 14.4l-1.8-4.4L5.8 8.2l4.4-1.8L12 2z"></path>
+                  <polygon points="13 13 9 18 12.5 18 11.5 22 16 17 12.5 17 13 13"></polygon>
+                </svg>
+              </div>
+              <div>
+                <div class="ai-title-row">
+                  <h2>BieberWatt AI</h2>
+                  <span class="badge badge-cyan">WattWise AI</span>
+                  <span class="badge badge-blue">Rule-Based Demo • No External API</span>
+                </div>
+                <p>
+                  Personalised electricity analysis and energy-saving advice generated directly from your saved appliances and tariff settings.
+                </p>
+              </div>
+            </div>
+            <button id="aiRefreshBtn" class="btn btn-outline btn-sm" type="button">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                <polyline points="23 4 23 10 17 10"></polyline>
+                <path d="M20.49 15a9 9 0 1 1-2.12-9.36L23 10"></path>
+              </svg>
+              <span>Refresh Analysis</span>
+            </button>
+          </div>
+
+          <!-- 1. Live Electricity Analysis Cards -->
+          <div class="ai-analysis-grid">
+            <article class="ai-stat-card">
+              <span class="ai-stat-label">Highest Consumer</span>
+              <strong id="aiTopConsumerName" class="ai-stat-value">—</strong>
+              <small id="aiTopConsumerMeta" class="ai-stat-sub">No appliances saved</small>
+            </article>
+            <article class="ai-stat-card">
+              <span class="ai-stat-label">Total Daily Usage</span>
+              <strong id="aiDailyKwh" class="ai-stat-value">0.00 kWh</strong>
+              <small id="aiApplianceCountMeta" class="ai-stat-sub">0 appliances analysed</small>
+            </article>
+            <article class="ai-stat-card">
+              <span class="ai-stat-label">Est. Monthly Usage</span>
+              <strong id="aiMonthlyKwh" class="ai-stat-value">0.00 kWh</strong>
+              <small class="ai-stat-sub">30-day projection</small>
+            </article>
+            <article class="ai-stat-card highlight">
+              <span class="ai-stat-label">Est. Monthly Expense</span>
+              <strong id="aiMonthlyCost" class="ai-stat-value">₹0.00</strong>
+              <small id="aiTariffMeta" class="ai-stat-sub">At current saved tariff</small>
+            </article>
+          </div>
+
+          <!-- 2. Smart Recommendations + 3. Chat Interface -->
+          <div class="ai-workspace-grid">
+            <!-- Smart Recommendations Panel -->
+            <div class="card ai-recommendations-card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Smart Recommendations</h3>
+                  <p class="card-subtitle">Rule-based insights computed from your saved appliances</p>
+                </div>
+                <span id="aiAlertCountBadge" class="badge badge-blue">0 Insights</span>
+              </div>
+              <div id="aiRecommendationsList" class="ai-rec-list">
+                <!-- Populated dynamically by assistant.js -->
+              </div>
+            </div>
+
+            <!-- Modern Chatbot Interface -->
+            <div class="card ai-chat-card">
+              <div class="ai-chat-header">
+                <div class="ai-chat-agent">
+                  <div class="ai-avatar-sm" aria-hidden="true">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round">
+                      <path d="M12 2l1.8 4.4L18.2 8.2l-4.4 1.8L12 14.4l-1.8-4.4L5.8 8.2l4.4-1.8L12 2z"></path>
+                      <polygon points="13 13 9 18 12.5 18 11.5 22 16 17 12.5 17 13 13"></polygon>
+                    </svg>
+                  </div>
+                  <div>
+                    <strong>BieberWatt AI Assistant</strong>
+                    <span class="ai-chat-status">
+                      <span class="pulse-dot"></span>
+                      Rule-based assistant • Live appliance data
+                    </span>
+                  </div>
+                </div>
+                <button id="aiClearChatBtn" class="btn btn-ghost btn-sm" type="button">Clear Chat</button>
+              </div>
+
+              <div id="aiChatMessages" class="ai-chat-messages" aria-live="polite">
+                <!-- Messages populated by assistant.js -->
+              </div>
+
+              <div class="ai-suggested-prompts" aria-label="Suggested questions">
+                <button class="ai-prompt-chip" type="button" data-prompt="Which appliance consumes the most electricity?">Which appliance consumes the most electricity?</button>
+                <button class="ai-prompt-chip" type="button" data-prompt="How can I reduce my electricity bill?">How can I reduce my electricity bill?</button>
+                <button class="ai-prompt-chip" type="button" data-prompt="What is my monthly consumption?">What is my monthly consumption?</button>
+                <button class="ai-prompt-chip" type="button" data-prompt="Give me energy-saving tips.">Give me energy-saving tips.</button>
+              </div>
+
+              <form id="aiChatForm" class="ai-chat-composer">
+                <input
+                  id="aiChatInput"
+                  type="text"
+                  placeholder="Ask BieberWatt AI about your appliances, usage, or bill..."
+                  autocomplete="off"
+                  maxlength="240"
+                  required
+                />
+                <button class="btn btn-primary" type="submit" aria-label="Send message">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+                    <line x1="22" y1="2" x2="11" y2="13"></line>
+                    <polygon points="22 2 15 22 11 13 2 9 22 2"></polygon>
+                  </svg>
+                  <span>Send</span>
+                </button>
+              </form>
+              <p class="ai-demo-footnote">
+                Demo Notice: BieberWatt AI uses transparent rule-based analysis on your browser's local appliance data (no external AI API or API keys).
+              </p>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION 6: ENERGY SAVING SIMULATOR ==================== -->
+        <section id="section-simulator" class="page-section" aria-labelledby="pageTitle">
+          <div class="hero-banner sim-hero-banner">
+            <div class="hero-copy">
+              <span class="hero-badge">Interactive What-If Engine</span>
+              <h2>Energy Saving Simulator</h2>
+              <p>
+                Adjust daily runtime hours for your saved appliances to simulate an optimised plan. Uses exact VoltPulse formulas without modifying your saved appliance list.
+              </p>
+            </div>
+            <div class="hero-actions">
+              <button id="simPresetEcoBtn" class="btn btn-primary" type="button">Eco Mode (-20% Hours)</button>
+              <button id="simPresetTopBtn" class="btn btn-outline" type="button">Trim Top Consumer (-1 hr)</button>
+              <button id="simResetBtn" class="btn btn-ghost" type="button">Reset Sliders</button>
+            </div>
+          </div>
+
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Current Monthly Bill</span>
+                <div class="kpi-icon blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <rect x="2" y="5" width="20" height="14" rx="2"></rect>
+                    <line x1="2" y1="10" x2="22" y2="10"></line>
+                  </svg>
+                </div>
+              </div>
+              <div id="simCurrentBill" class="kpi-value">₹0.00</div>
+              <p id="simCurrentKwh" class="kpi-foot">0.00 kWh / month (30 days)</p>
+            </article>
+
+            <article class="kpi-card highlight">
+              <div class="kpi-header">
+                <span class="kpi-label">Optimised Monthly Bill</span>
+                <div class="kpi-icon cyan">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                  </svg>
+                </div>
+              </div>
+              <div id="simOptBill" class="kpi-value">₹0.00</div>
+              <p id="simOptKwh" class="kpi-foot">0.00 kWh / month (simulated)</p>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Est. Monthly Savings</span>
+                <div class="kpi-icon indigo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polyline points="23 18 13.5 8.5 8.5 13.5 1 6"></polyline>
+                    <polyline points="17 18 23 18 23 12"></polyline>
+                  </svg>
+                </div>
+              </div>
+              <div id="simMonthlySavings" class="kpi-value">₹0.00</div>
+              <p id="simSavingsKwhPct" class="kpi-foot">0.00 kWh saved (0.0%)</p>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Est. Yearly Savings</span>
+                <div class="kpi-icon amber">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <polyline points="12 6 12 12 16 14"></polyline>
+                  </svg>
+                </div>
+              </div>
+              <div id="simYearlySavings" class="kpi-value">₹0.00</div>
+              <p id="simYearlyKwh" class="kpi-foot">Est. 12-month projection</p>
+            </article>
+          </div>
+
+          <div class="grid-2-col sim-workspace-grid">
+            <div class="card">
+              <div class="card-header wrap-header">
+                <div>
+                  <h3 class="card-title">Appliance Usage Sliders</h3>
+                  <p class="card-subtitle">Drag sliders to adjust daily hours (0.0 to 24.0 hrs/day)</p>
+                </div>
+                <span id="simBudgetStatusBadge" class="badge badge-green">Simulated Budget OK</span>
+              </div>
+              <div id="simSlidersList" class="sim-sliders-list">
+                <!-- Populated by upgrades.js -->
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Current vs Optimised Comparison</h3>
+                  <p class="card-subtitle">Monthly bill &amp; kWh impact across your top devices</p>
+                </div>
+                <span class="badge badge-cyan">Live Simulation</span>
+              </div>
+              <div class="canvas-box bar-box">
+                <canvas id="simCompareCanvas"></canvas>
+              </div>
+              <div id="simImpactSummary" class="sim-impact-summary">
+                <!-- Populated by upgrades.js -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION 7: CARBON FOOTPRINT TRACKER ==================== -->
+        <section id="section-carbon" class="page-section" aria-labelledby="pageTitle">
+          <div class="card carbon-top-card">
+            <div class="card-header wrap-header">
+              <div>
+                <h3 class="card-title">Estimated CO₂ Emissions &amp; Grid Factor</h3>
+                <p class="card-subtitle">Calculated from your real appliance kWh usage using standard grid emission estimates</p>
+              </div>
+              <div class="carbon-factor-control">
+                <label for="carbonRegionSelect">Grid Emission Factor</label>
+                <select id="carbonRegionSelect">
+                  <option value="0.82">India Grid Avg (~0.82 kg CO₂/kWh)</option>
+                  <option value="0.475">Global Avg (~0.475 kg CO₂/kWh)</option>
+                  <option value="0.386">US Grid Avg (~0.386 kg CO₂/kWh)</option>
+                  <option value="0.255">EU Grid Avg (~0.255 kg CO₂/kWh)</option>
+                </select>
+              </div>
+            </div>
+
+            <div class="kpi-grid">
+              <article class="kpi-card">
+                <div class="kpi-header">
+                  <span class="kpi-label">Daily CO₂ Footprint</span>
+                  <div class="kpi-icon cyan">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M11 20A7 7 0 0 1 9.8 6.1C15.5 5 17 4.48 19 2c1 2 2 4.18 2 8 0 5.5-4.78 10-10 10z"></path>
+                    </svg>
+                  </div>
+                </div>
+                <div id="carbonDailyKg" class="kpi-value">0.00 kg</div>
+                <p id="carbonDailySub" class="kpi-foot">Est. CO₂ from daily kWh</p>
+              </article>
+
+              <article class="kpi-card highlight">
+                <div class="kpi-header">
+                  <span class="kpi-label">Monthly CO₂ (30d Est.)</span>
+                  <div class="kpi-icon blue">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <circle cx="12" cy="12" r="10"></circle>
+                      <path d="M8 14s1.5 2 4 2 4-2 4-2"></path>
+                      <line x1="9" y1="9" x2="9.01" y2="9"></line>
+                      <line x1="15" y1="9" x2="15.01" y2="9"></line>
+                    </svg>
+                  </div>
+                </div>
+                <div id="carbonMonthlyKg" class="kpi-value">0.00 kg</div>
+                <p id="carbonMonthlySub" class="kpi-foot">At 0.82 kg CO₂ / kWh</p>
+              </article>
+
+              <article class="kpi-card">
+                <div class="kpi-header">
+                  <span class="kpi-label">Annual CO₂ Projection</span>
+                  <div class="kpi-icon indigo">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"></path>
+                    </svg>
+                  </div>
+                </div>
+                <div id="carbonYearlyTonnes" class="kpi-value">0.00 t</div>
+                <p id="carbonYearlyKgSub" class="kpi-foot">0 kg CO₂ / year (est.)</p>
+              </article>
+
+              <article class="kpi-card">
+                <div class="kpi-header">
+                  <span class="kpi-label">Monthly Tree Offset</span>
+                  <div class="kpi-icon amber">
+                    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                      <path d="M12 3l-6 9h4l-3 6h10l-3-6h4z"></path>
+                      <line x1="12" y1="18" x2="12" y2="22"></line>
+                    </svg>
+                  </div>
+                </div>
+                <div id="carbonTreesNeeded" class="kpi-value">0</div>
+                <p id="carbonCarEqSub" class="kpi-foot">~0 km car travel equivalent</p>
+              </article>
+            </div>
+          </div>
+
+          <div class="grid-2-col">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Appliance CO₂ Emissions Chart</h3>
+                  <p class="card-subtitle">Estimated monthly kg CO₂ per registered device</p>
+                </div>
+                <span class="badge badge-cyan">Estimated Impact</span>
+              </div>
+              <div class="canvas-box bar-box">
+                <canvas id="carbonChartCanvas"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Carbon Reduction Suggestions</h3>
+                  <p class="card-subtitle">Actionable emission cuts derived from your saved appliances</p>
+                </div>
+                <span id="carbonRecBadge" class="badge badge-green">Eco Actions</span>
+              </div>
+              <div id="carbonSuggestionsList" class="ai-rec-list">
+                <!-- Populated by upgrades.js -->
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION 8: SMART USAGE CALENDAR ==================== -->
+        <section id="section-calendar" class="page-section" aria-labelledby="pageTitle">
+          <div class="calendar-layout">
+            <div class="card calendar-main-card">
+              <div class="card-header wrap-header">
+                <div>
+                  <h3 id="calendarMonthTitle" class="card-title">December 2026</h3>
+                  <p class="card-subtitle">
+                    Colour-coded from your logged daily readings (no fake historical data is ever generated)
+                  </p>
+                </div>
+                <div class="calendar-nav-controls">
+                  <button id="calPrevMonthBtn" class="btn btn-ghost btn-sm" type="button" aria-label="Previous month">← Prev</button>
+                  <button id="calTodayBtn" class="btn btn-outline btn-sm" type="button">Today</button>
+                  <button id="calNextMonthBtn" class="btn btn-ghost btn-sm" type="button" aria-label="Next month">Next →</button>
+                </div>
+              </div>
+
+              <div class="calendar-legend-bar">
+                <span class="cal-legend-chip"><i class="cal-dot low"></i>Low (&lt;75% limit)</span>
+                <span class="cal-legend-chip"><i class="cal-dot normal"></i>Normal (75–100%)</span>
+                <span class="cal-legend-chip"><i class="cal-dot high"></i>High Alert (&gt;100%)</span>
+                <span class="cal-legend-chip"><i class="cal-dot unlogged"></i>Unlogged (No data)</span>
+                <span id="calDailyLimitLabel" class="badge badge-blue">Daily Alert Limit: 0.00 kWh</span>
+              </div>
+
+              <div class="calendar-weekdays" aria-hidden="true">
+                <span>Sun</span><span>Mon</span><span>Tue</span><span>Wed</span><span>Thu</span><span>Fri</span><span>Sat</span>
+              </div>
+              <div id="calendarGrid" class="calendar-grid" role="grid" aria-label="Monthly electricity usage calendar">
+                <!-- Populated by upgrades.js -->
+              </div>
+            </div>
+
+            <div class="calendar-side-stack">
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 id="calSelectedDateTitle" class="card-title">Log Daily Reading</h3>
+                    <p class="card-subtitle">Click any date on the calendar to view or log actual kWh</p>
+                  </div>
+                </div>
+
+                <form id="calendarLogForm" class="stack-form">
+                  <div class="form-group">
+                    <label for="calDateInput">Selected Date</label>
+                    <input id="calDateInput" type="date" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="calKwhInput">Actual Consumption (kWh)</label>
+                    <input id="calKwhInput" type="number" min="0" max="5000" step="0.01" placeholder="e.g., 14.50" required />
+                  </div>
+                  <div class="form-group">
+                    <label for="calAlertLimitInput">Daily High-Usage Alert Limit (kWh)</label>
+                    <input id="calAlertLimitInput" type="number" min="0.5" max="2000" step="0.1" />
+                  </div>
+                  <div class="form-actions">
+                    <button class="btn btn-primary" type="submit">Save Day Log</button>
+                    <button id="calUseEstBtn" class="btn btn-outline" type="button">Log Current Est.</button>
+                    <button id="calDeleteDayBtn" class="btn btn-danger-ghost" type="button">Clear Day</button>
+                  </div>
+                </form>
+              </div>
+
+              <div class="card">
+                <div class="card-header">
+                  <div>
+                    <h3 class="card-title">High-Consumption Alerts</h3>
+                    <p class="card-subtitle">Logged days exceeding your daily limit + baseline check</p>
+                  </div>
+                  <span id="calAlertCountBadge" class="badge badge-green">0 Alerts</span>
+                </div>
+                <div id="calAlertsList" class="cal-alerts-list">
+                  <!-- Populated by upgrades.js -->
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- ==================== SECTION 9: ADVANCED ANALYTICS ==================== -->
+        <section id="section-analytics" class="page-section" aria-labelledby="pageTitle">
+          <div class="kpi-grid">
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Peak Simultaneous Load</span>
+                <div class="kpi-icon blue">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"></polygon>
+                  </svg>
+                </div>
+              </div>
+              <div id="anPeakWatts" class="kpi-value">0 W</div>
+              <p class="kpi-foot">If all appliances run together</p>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Est. Daily Expense</span>
+                <div class="kpi-icon cyan">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <circle cx="12" cy="12" r="10"></circle>
+                    <line x1="12" y1="8" x2="12" y2="16"></line>
+                    <line x1="8" y1="12" x2="16" y2="12"></line>
+                  </svg>
+                </div>
+              </div>
+              <div id="anDailyCost" class="kpi-value">₹0.00</div>
+              <p id="anDailyKwhFoot" class="kpi-foot">0.00 kWh / day</p>
+            </article>
+
+            <article class="kpi-card highlight">
+              <div class="kpi-header">
+                <span class="kpi-label">Annualized Bill (Est.)</span>
+                <div class="kpi-icon indigo">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M3 3v18h18"></path>
+                    <path d="M18.7 8l-5.1 5.2-2.8-2.7L7 14.3"></path>
+                  </svg>
+                </div>
+              </div>
+              <div id="anAnnualBill" class="kpi-value">₹0.00</div>
+              <p id="anAnnualKwhFoot" class="kpi-foot">12 × 30-day projection</p>
+            </article>
+
+            <article class="kpi-card">
+              <div class="kpi-header">
+                <span class="kpi-label">Efficiency Rating</span>
+                <div class="kpi-icon amber">
+                  <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                    <path d="M12 2l3.09 6.26L22 9.27l-5 4.87 1.18 6.88L12 17.77l-6.18 3.25L7 14.14 2 9.27l6.91-1.01L12 2z"></path>
+                  </svg>
+                </div>
+              </div>
+              <div id="anEfficiencyScore" class="kpi-value">0 / 100</div>
+              <p id="anEfficiencyGrade" class="kpi-foot">Based on current load &amp; budget</p>
+            </article>
+          </div>
+
+          <div class="grid-2-col">
+            <div class="card">
+              <div class="card-header wrap-header">
+                <div>
+                  <h3 class="card-title">Consumption Analytics</h3>
+                  <p class="card-subtitle">Interactive view by appliance (Daily vs Monthly 30d)</p>
+                </div>
+                <div class="segmented-control" role="group" aria-label="Analytics consumption period">
+                  <button id="anPeriodDaily" class="seg-btn" type="button">Daily kWh</button>
+                  <button id="anPeriodMonthly" class="seg-btn active" type="button">Monthly kWh</button>
+                </div>
+              </div>
+              <div class="canvas-box bar-box">
+                <canvas id="anConsumptionCanvas"></canvas>
+              </div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Appliance Expense Breakdown</h3>
+                  <p class="card-subtitle">Estimated monthly bill contribution per device</p>
+                </div>
+                <span id="anExpenseTotalBadge" class="badge badge-blue">₹0.00</span>
+              </div>
+              <div class="canvas-box bar-box">
+                <canvas id="anExpenseCanvas"></canvas>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid-2-col">
+            <div class="card">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Budget Utilisation &amp; Monthly Expense Trend</h3>
+                  <p class="card-subtitle">Recorded monthly bills plotted against your saved Monthly Budget line</p>
+                </div>
+                <span id="anBudgetPctBadge" class="badge badge-cyan">0% Used</span>
+              </div>
+              <div class="canvas-box bar-box">
+                <canvas id="anBudgetTrendCanvas"></canvas>
+              </div>
+            </div>
+
+            <div class="card analytics-report-cta">
+              <div class="card-header">
+                <div>
+                  <h3 class="card-title">Executive PDF Report</h3>
+                  <p class="card-subtitle">Export complete VoltPulse metrics, appliances, budget status &amp; advice</p>
+                </div>
+                <span class="badge badge-green">PDF Ready</span>
+              </div>
+              <div id="anQuickSummaryList" class="tariff-preview-list">
+                <!-- Populated by upgrades.js -->
+              </div>
+              <div class="form-actions" style="margin-top: 16px;">
+                <button id="anOpenPdfBtn" class="btn btn-primary" type="button">Preview &amp; Download PDF</button>
+                <button class="btn btn-outline" type="button" data-goto="simulator">Open Saving Simulator</button>
+              </div>
+            </div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+
+  <!-- ==================== PDF REPORT PREVIEW MODAL ==================== -->
+  <div id="pdfReportModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="pdfModalTitle" hidden>
+    <div class="modal-card modal-card-lg">
+      <div class="modal-header">
+        <div>
+          <h3 id="pdfModalTitle">VoltPulse Energy Report</h3>
+          <p class="card-subtitle">Live preview generated from your saved appliances, tariff, budget &amp; efficiency data</p>
+        </div>
+        <button id="closePdfModalBtn" class="icon-btn" type="button" aria-label="Close report preview">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <div id="pdfReportPreviewBody" class="report-preview-body">
+        <!-- Populated dynamically by upgrades.js -->
+      </div>
+
+      <div class="form-actions report-modal-actions">
+        <button id="downloadPdfBtn" class="btn btn-primary" type="button">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path>
+            <polyline points="7 10 12 15 17 10"></polyline>
+            <line x1="12" y1="15" x2="12" y2="3"></line>
+          </svg>
+          <span>Download PDF Report</span>
+        </button>
+        <button id="printReportBtn" class="btn btn-outline" type="button">Print Report</button>
+        <button id="cancelPdfModalBtn" class="btn btn-ghost" type="button">Close</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==================== EDIT APPLIANCE MODAL ==================== -->
+  <div id="editModal" class="modal-overlay" role="dialog" aria-modal="true" aria-labelledby="editModalTitle" hidden>
+    <div class="modal-card">
+      <div class="modal-header">
+        <h3 id="editModalTitle">Edit Appliance</h3>
+        <button id="closeEditModalBtn" class="icon-btn" type="button" aria-label="Close modal">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <line x1="18" y1="6" x2="6" y2="18"></line>
+            <line x1="6" y1="6" x2="18" y2="18"></line>
+          </svg>
+        </button>
+      </div>
+
+      <form id="editApplianceForm" class="stack-form">
+        <input id="editAppId" type="hidden" />
+        <div class="form-group">
+          <label for="editAppName">Appliance Name</label>
+          <input id="editAppName" type="text" required maxlength="60" />
+        </div>
+        <div class="form-row-2">
+          <div class="form-group">
+            <label for="editAppWatts">Rated Power (Watts)</label>
+            <input id="editAppWatts" type="number" min="1" max="50000" step="1" required />
+          </div>
+          <div class="form-group">
+            <label for="editAppHours">Hours Used / Day</label>
+            <input id="editAppHours" type="number" min="0.1" max="24" step="0.1" required />
+          </div>
+        </div>
+        <div class="form-group">
+          <label for="editAppQty">Quantity</label>
+          <input id="editAppQty" type="number" min="1" max="100" step="1" required />
+        </div>
+        <div class="form-actions">
+          <button class="btn btn-primary" type="submit">Save Changes</button>
+          <button id="cancelEditBtn" class="btn btn-ghost" type="button">Cancel</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Interactive Chart Tooltip -->
+  <div id="chartTooltip" class="chart-tooltip" hidden></div>
+
+  <!-- Toast Notifications -->
+  <div id="toastContainer" class="toast-container" aria-live="polite"></div>
+
+  <script src="app.js"></script>
+  <script src="assistant.js"></script>
+  <script src="upgrades.js"></script>
+</body>
+</html>
